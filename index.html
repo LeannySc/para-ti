@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El camino del año</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1e4b;font-family:'Pixelify Sans',system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{display:block;image-rendering:pixelated}
+#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(82vw,360px);background:#fff;color:#2b2a55;border:5px solid #2b2a55;border-radius:0;padding:24px;text-align:center;box-shadow:10px 10px 0 #0007}
+#card[hidden]{display:none}
+h1{margin:0 0 8px;font-size:1.7rem;line-height:1.1}
+p{margin:0 0 18px;font-size:1.1rem;line-height:1.4}
+button{font:700 1.1rem 'Pixelify Sans',system-ui,sans-serif;background:#e8487f;color:#fff;border:0;border-radius:0;box-shadow:5px 5px 0 #2b2a55;padding:12px 28px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="card"><h1 id="t"></h1><p id="m"></p><button id="b"></button></div>
+<script>
+// ====== CAMBIA AQUÍ EL NOMBRE Y LOS MENSAJES ======
+const NOMBRE = "";   // ejemplo: "Ana"
+const MENSAJES = [
+  ["Cuando empezó el año", "Mi amor, no sabía todo lo que me esperaba este año, pero hoy sé que lo más bonito eres tú."],
+  ["Mi refugio", "En los días grises, pensar en ti me abriga. Quiero ser también tu lugar seguro cuando llueva."],
+  ["Tu risa", "Me encanta tu risa. Es mi sonido favorito y haría cualquier bobada por escucharla otra vez."],
+  ["Tus ojitos", "Tus ojitos son hermosos, divinos, como dos estrellitas. Cuando me miras, se me ilumina todo."],
+  ["Antes de medianoche", "Te amo. Gracias por quererme así. Quiero empezar el año nuevo eligiéndote otra vez."]
+];
+const FINAL = "Mi vida, que este año nos regale más abrazos, más risas y muchos sueños cumplidos juntos. Te amo. ¡Feliz año!";
+// ==================================================
+
+const c=document.getElementById('c'),x=c.getContext('2d'),card=document.getElementById('card');
+let W,H,G;
+function size(){W=innerWidth;H=innerHeight;c.width=Math.ceil(W/5);c.height=Math.ceil(H/5);c.style.width=c.width*5+'px';c.style.height=c.height*5+'px';x.setTransform(.2,0,0,.2,0,0);x.imageSmoothingEnabled=false;G=H*.78}
+addEventListener('resize',size);size();
+
+// cielo arriba, cielo abajo, suelo, adorno
+const E=[["#8fd3ff","#ffe3ec","#6cc56c","🌸"],["#5d6d92","#a9b7d0","#4f8a75","☂️"],["#4cc3e8","#d6f7ff","#f2d58a","🐚"],["#7b4a9e","#ffab6b","#a65d57","🍂"],["#10123a","#3b3f86","#2f5560","🏮"]];
+let n=0,estado="inicio",dist=0,y=0,vy=0,sx,t=0,fuegos=[];
+function mostrar(titulo,texto,boton){t_.textContent=titulo;m.textContent=texto;b.textContent=boton;card.hidden=false}
+const t_=document.getElementById('t'),m=document.getElementById('m'),b=document.getElementById('b');
+mostrar((NOMBRE?NOMBRE+", ":"")+"esto es para ti","Toca la pantalla para saltar y atrapa las 5 estrellas. Cada una guarda un mensaje.","Empezar el camino");
+
+b.onclick=e=>{
+  e.stopPropagation();card.hidden=true;
+  if(estado==="fin"){n=0;fuegos=[]}
+  else if(estado==="mensaje")n++;
+  if(n>=MENSAJES.length){estado="fiesta";setTimeout(()=>{estado="fin";mostrar("¡Feliz año nuevo"+(NOMBRE?", "+NOMBRE:"")+"!",FINAL,"Volver a caminar")},3500)}
+  else{estado="camino";sx=W+120}
+};
+addEventListener('pointerdown',()=>{if(estado==="camino"&&y===0)vy=13});
+addEventListener('keydown',e=>{if(e.code==="Space"&&estado==="camino"&&y===0)vy=13});
+
+function circ(a,b_,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b_,r,0,7);x.fill()}
+function emoji(s,a,b_,z){x.font=z+"px serif";x.textAlign="center";x.fillText(s,a,b_)}
+function linea(a,b_,d,e,col,w){x.strokeStyle=col;x.lineWidth=w;x.lineCap="round";x.beginPath();x.moveTo(a,b_);x.lineTo(d,e);x.stroke()}
+
+const PERRO=[
+".oo........oo.",
+"occo......occo",
+"occcooooooccco",
+"occccccccccco.",
+".occnccccncco.",
+".occnccccncco.",
+".orcwwnnwwcro.",
+"..ocwwwwwwco..",
+"...ovvvvvvo...",
+"..occvvwwcco..",
+".occwwwvvccco.",
+".ococwwvvocco.",
+"..o.cwwwwco...",
+"....cccccco..."];
+const PATAS=[["...occo.occo..","...ooo...ooo.."],["..occo...occo.","..ooo.....ooo."]];
+const COLOR={o:"#4a2c2a",c:"#d98e4a",w:"#ffe6c4",n:"#2b2a55",v:"#2fa37c",r:"#ff8f8f"};
+function personaje(px,py,anda){
+  const q=5, paso=anda?Math.floor(t/10)%2:0, r=paso*5;
+  px=Math.round(px/5)*5; py=Math.round(py/5)*5;
+  PERRO.concat(PATAS[paso]).forEach((fila,j,a)=>[...fila].forEach((l,i)=>{
+    if(l!=="."){x.fillStyle=COLOR[l];x.fillRect(Math.round(px+(i-7)*q),Math.round(py-(a.length-j)*q-r),q,q)}}));
+  emoji("❤️",px+42,py-22-r,24);
+}
+
+let antes=0;
+function nube(a,b_,col){circ(a,b_,18,col);circ(a+22,b_-9,23,col);circ(a+46,b_,17,col)}
+const rueda=(a,v,an)=>(((a-dist*v)%an)+an)%an-80;
+function fondo(){
+  const an=W+200;
+  if(n<4)for(let i=0;i<4;i++)nube(rueda(i*230+t*.2,.15,an),H*.1+(i%3)*45,n===1?"#d5dcea":"#ffffffcc");
+  if(n===0){
+    for(let i=0;i<5;i++){const a=rueda(i*190,.6,an);linea(a,G,a,G-70,"#8a5a3b",12);
+      circ(a,G-95,38,"#ff9fc0");circ(a-27,G-72,27,"#ffb7d0");circ(a+27,G-72,27,"#ffb7d0")}
+    for(let i=0;i<4;i++)emoji("🦋",rueda(i*170+t,.3,an),H*.4+Math.sin(t*.06+i*2)*30+i*20,22)}
+  if(n===1||n===4)for(let i=0;i<9;i++){const a=rueda(i*95,.4,9*95),h=80+(i*53)%110;
+    x.fillStyle=n===1?"#47567a":"#1c1f52";x.fillRect(a,G-h,70,h);
+    for(let j=0;j<h-30;j+=24)for(let k=0;k<3;k++){x.fillStyle=(i+j/24+k)%3?"#ffe28a":"#ffffff33";x.fillRect(a+10+k*20,G-h+12+j,10,12)}}
+  if(n===2){x.fillStyle="#2a9fc4";x.fillRect(0,G-90,W,90);
+    for(let i=0;i<24;i++){const a=rueda(i*67,.3,an),b_=G-78+(i%4)*19;linea(a,b_,a+20,b_+Math.sin(t*.08+i)*3,"#ffffffaa",3)}
+    emoji("⛵",rueda(300,.15,an),G-78+Math.sin(t*.05)*4,44);
+    for(let i=0;i<2;i++)emoji("🌴",rueda(i*330+100,.8,an),G,90);
+    for(let i=0;i<3;i++)emoji("🕊️",rueda(i*200+t,.1,an),H*.25+i*28,22)}
+  if(n===3){
+    for(let i=0;i<5;i++){const a=rueda(i*200,.2,an);x.fillStyle=i%2?"#6b3f78":"#865084";
+      x.beginPath();x.moveTo(a-140,G);x.lineTo(a,G-170-(i%2)*50);x.lineTo(a+140,G);x.fill()}
+    for(let i=0;i<22;i++)emoji("🍁",(i*83+Math.sin(t*.03+i)*25+W)%W,(i*97+t*1.3)%G,16)}
+  if(n===4){
+    for(let i=0;i<8;i++)emoji("🏮",(i*127)%W+Math.sin(t*.03+i)*12,G-((i*91+t*.7)%G),24);
+    const f=t%240;if(f<40)linea(W*.2+f*5,H*.08+f*2,W*.2+f*5-35,H*.08+f*2-14,"#fff",2)}
+}
+function loop(ms){
+  requestAnimationFrame(loop);
+  const k=Math.min((ms-antes)/16.7||1,3);antes=ms;t+=k;
+  const s=E[Math.min(n,4)], anda=estado==="camino", px=W*.25;
+  if(anda){dist+=3.2*k;sx-=3.2*k}
+  if(y>0||vy>0){y+=vy*k;vy-=.6*k;if(y<=0){y=0;vy=0}}
+
+  const g=x.createLinearGradient(0,0,0,G);g.addColorStop(0,s[0]);g.addColorStop(1,s[1]);
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let j=1;j<8;j++){x.fillStyle=`rgba(255,255,255,${j*.012})`;x.fillRect(0,j*G/8,W,10)}
+  if(n>=4)for(let i=0;i<50;i++)circ((i*97)%W,(i*53)%(G*.6),1+Math.sin(t*.05+i)*.8,"#fff");
+  circ(W*.8,H*.14,32,n>=4?"#fff6cf":"#ffe066");
+  fondo();
+  if(n!==2&&n!==4)for(let i=0;i<5;i++)circ(((i*220-dist*.3)%(W+300)+W+300)%(W+300)-150,G+70,150,s[2]+"88");
+  x.fillStyle=s[2];x.fillRect(0,G,W,H-G);
+  for(let i=0;i<40;i++){const a=rueda(i*47,1,W+200);linea(a,G+8+(i*29)%(H-G),a+3,G+4+(i*29)%(H-G),"#ffffff55",3)}
+  for(let i=0;i<6;i++){const a=((i*140-dist)%(W+140)+W+140)%(W+140)-70;emoji(s[3],a,G+38+(i%2)*30,30)}
+  if(n===1)for(let i=0;i<60;i++){const a=(i*71+t*2)%W,b_=(i*113+t*11)%G;linea(a,b_,a-3,b_+12,"#dcecff99",2)}
+
+  if(anda){
+    const sy=G-150+Math.sin(t*.08)*8;
+    emoji("⭐",sx,sy+16,46);
+    if(Math.abs(sx-px)<40&&Math.abs((G-60-y)-sy)<55){estado="mensaje";mostrar(MENSAJES[n][0],MENSAJES[n][1],n<4?"Seguir caminando":"Recibir el año")}
+    if(sx<-40)sx=W+80;
+  }
+
+  if(estado==="fiesta"||estado==="fin"){
+    if(Math.random()<.07*k){const a=Math.random()*W,b_=H*.1+Math.random()*H*.4,h=Math.random()*360;
+      for(let i=0;i<30;i++){const an=i/30*6.283,v=2+Math.random()*2;fuegos.push({a,b:b_,u:Math.cos(an)*v,w:Math.sin(an)*v,h,l:60})}}
+    fuegos=fuegos.filter(f=>f.l>0);
+    fuegos.forEach(f=>{f.a+=f.u*k;f.b+=f.w*k;f.w+=.04*k;f.l-=k;circ(f.a,f.b,2.5,`hsla(${f.h},100%,70%,${f.l/60})`)});
+    y===0&&Math.random()<.04&&(vy=9);
+  }
+  personaje(estado==="camino"||estado==="mensaje"?px:W/2,G-y,anda);
+  if(anda){x.fillStyle="#fff";x.font="700 22px 'Pixelify Sans',sans-serif";x.textAlign="left";x.fillText("⭐ "+n+" de 5",16,40)}
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
